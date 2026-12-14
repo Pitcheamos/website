@@ -176,6 +176,11 @@ legend{font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:upperc
 .stepnav{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:6px}
 .stepnav .btn{margin-left:auto}
 .back{background:none;border:0;font:inherit;font-weight:700;color:var(--muted);cursor:pointer;padding:10px 0}
+.prefix{display:flex;align-items:stretch;border:1.5px solid var(--line);border-radius:12px;background:#FDFCFA;overflow:hidden}
+.prefix:focus-within{border-color:var(--coral)}
+.prefix>span{display:flex;align-items:center;padding:0 2px 0 15px;color:var(--muted);font-weight:500;white-space:nowrap}
+.cform .prefix input{border:0;border-radius:0;background:transparent;padding-left:0;min-width:0}
+.step-error{color:#C0392B;font-weight:600;font-size:14px;background:#FDECE8;border-radius:12px;padding:10px 14px;margin:0}
 .note{background:#FDECE8;border-radius:12px;padding:12px 14px;font-size:14px}
 .cform label.commit{display:flex;gap:10px;align-items:center;font-weight:600;border:1.5px solid var(--navy);border-radius:12px;padding:13px 14px;background:#FDFCFA;cursor:pointer}
 .commit input{width:18px;height:18px;padding:0;accent-color:var(--coral);flex:none}
@@ -224,7 +229,7 @@ legend{font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:upperc
       <label>WhatsApp<input type="tel" name="telefono" required placeholder="With country code, e.g. +1 416…" autocomplete="tel"></label>
       <label>Country and city<input type="text" name="ubicacion" required placeholder="E.g. Toronto, Canada"></label>
     </div>
-    <label>Your LinkedIn profile<input type="url" name="linkedin" required placeholder="https://linkedin.com/in/…"></label>
+    <label><span>Your LinkedIn profile <span class="hint">Your username, the part after /in/</span></span><span class="prefix"><span>linkedin.com/in/</span><input type="text" name="linkedin" required autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="your-name"></span></label>
     <label><span>The last CV/resume you sent <span class="opt">(PDF or Word, up to 5 MB)</span></span><input type="file" name="cvfile" required accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"></label>
     <div class="row2">
       <label>Your English level
@@ -413,7 +418,7 @@ legend{font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:upperc
 </div></footer>
 
 <script>document.querySelectorAll('nav .links a').forEach(function(a){a.addEventListener('click',function(){var n=document.querySelector('nav');n.classList.remove('open');n.querySelector('.burger').setAttribute('aria-expanded','false')})})</script>
-<script src="/nohash.js"></script>
-<script src="/diag.js"></script>
+<script src="/nohash.js?v=3"></script>
+<script src="/diag.js?v=4"></script>
 </body>
 </html>
