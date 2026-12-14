@@ -167,6 +167,18 @@ legend{font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:upperc
 .scale input:checked+span{background:var(--navy);border-color:var(--navy);color:#fff}
 .scale input:focus-visible+span{outline:2px solid var(--coral);outline-offset:2px}
 .hint{font-size:13px;color:var(--muted);font-weight:400}
+[hidden]{display:none!important}
+.progress{display:grid;gap:8px;margin-bottom:6px}
+.ptext{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:var(--muted)}
+.ptext b{color:var(--navy)}
+.pbar{height:8px;border-radius:999px;background:rgba(20,33,61,.08);overflow:hidden}
+.pbar i{display:block;height:100%;background:var(--coral);border-radius:999px;transition:width .3s ease}
+.stepnav{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:6px}
+.stepnav .btn{margin-left:auto}
+.back{background:none;border:0;font:inherit;font-weight:700;color:var(--muted);cursor:pointer;padding:10px 0}
+.note{background:#FDECE8;border-radius:12px;padding:12px 14px;font-size:14px}
+.cform label.commit{display:flex;gap:10px;align-items:center;font-weight:600;border:1.5px solid var(--navy);border-radius:12px;padding:13px 14px;background:#FDFCFA;cursor:pointer}
+.commit input{width:18px;height:18px;padding:0;accent-color:var(--coral);flex:none}
 @media (max-width:640px){.row2,.row3,.checks{grid-template-columns:1fr}}
 </style>
 </head>
@@ -183,24 +195,27 @@ legend{font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:upperc
 
 <nav><div class="wrap">
   <a class="logo" href="/"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#mark"/></svg>PITCHEAMOS</a>
-  <div class="links"><a href="/#quien">Quién soy</a><a href="/#como">Método</a><a href="/simulador">Simulador</a><a href="/#paquetes">Paquetes</a><a href="/#faq">Preguntas</a><a class="biz-m" href="https://business.pitcheamos.com">Soy empresa →</a><a class="btn btn-m" href="https://meetings.hubspot.com/matias-bossie" target="_blank" rel="noopener">Agendá tu diagnóstico</a></div>
-  <div class="navend"><a class="biz" href="https://business.pitcheamos.com">Soy empresa</a><a class="lang" href="/en/simulator" title="English">EN</a><a class="btn" href="https://meetings.hubspot.com/matias-bossie" target="_blank" rel="noopener">Agendá tu diagnóstico</a><button class="burger" aria-label="Abrir menú" aria-expanded="false" onclick="var n=this.closest('nav');n.classList.toggle('open');this.setAttribute('aria-expanded',n.classList.contains('open'))"><span></span><span></span><span></span></button></div>
+  <div class="links"><a href="/#quien">Quién soy</a><a href="/#como">Método</a><a href="/simulador">Simulador</a><a href="/#paquetes">Paquetes</a><a href="/#faq">Preguntas</a><a class="biz-m" href="https://business.pitcheamos.com">Soy empresa →</a><a class="btn btn-m" href="/diagnostico">Agendá tu diagnóstico</a></div>
+  <div class="navend"><a class="biz" href="https://business.pitcheamos.com">Soy empresa</a><a class="lang" href="/en/diagnostic" title="English">EN</a><a class="btn" href="/diagnostico">Agendá tu diagnóstico</a><button class="burger" aria-label="Abrir menú" aria-expanded="false" onclick="var n=this.closest('nav');n.classList.toggle('open');this.setAttribute('aria-expanded',n.classList.contains('open'))"><span></span><span></span><span></span></button></div>
 </div></nav>
 
 <div class="diag">
 <header>
   <span class="eyebrow">Formulario de diagnóstico</span>
   <h1>Contame dónde estás <span class="hl">y armamos el plan.</span></h1>
-  <p class="lead">Son unos 5 minutos. Con esto preparo tu sesión de diagnóstico para que vayamos directo a lo importante.</p>
+  <p class="lead">Son 4 pasos, unos 10 minutos. Con esto preparo tu sesión de diagnóstico para que vayamos directo a lo importante.</p>
 </header>
 
-<form name="diagnostico" id="diagForm" method="POST" action="/diagnostico-gracias" data-hs class="cform" style="margin-bottom:72px">
+<form name="diagnostico" id="diagForm" novalidate method="POST" action="/diagnostico-gracias" data-hs class="cform" style="margin-bottom:72px">
   <input type="hidden" name="form-name" value="diagnostico">
   <input type="hidden" name="segmento" value="b2c">
+  <input type="hidden" name="idioma" value="es">
   <p class="hp"><label>No completar: <input name="bot-field"></label></p>
 
-  <fieldset>
-    <legend>Sobre vos</legend>
+  <div class="progress" aria-hidden="true"><div class="ptext"><b id="stepNum">Paso 1 de 4</b><span id="stepName">Sobre vos</span></div><div class="pbar"><i id="pbar" style="width:25%"></i></div></div>
+
+  <fieldset class="step" data-name="Sobre vos">
+    <legend>1 · Sobre vos</legend>
     <div class="row2">
       <label>Nombre y apellido<input type="text" name="nombre" required autocomplete="name"></label>
       <label>Email<input type="email" name="email" required autocomplete="email"></label>
@@ -211,10 +226,29 @@ legend{font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:upperc
     </div>
     <label>Tu perfil de LinkedIn<input type="url" name="linkedin" required placeholder="https://linkedin.com/in/…"></label>
     <label><span>El último CV que enviaste <span class="opt">(PDF o Word, hasta 5 MB)</span></span><input type="file" name="cvfile" required accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"></label>
+    <div class="row2">
+      <label>Tu nivel de inglés
+        <select name="ingles" required>
+          <option value="">Elegí una opción</option>
+          <option value="Basic">Básico</option>
+          <option value="Intermediate">Intermedio</option>
+          <option value="Advanced">Avanzado</option>
+          <option value="Native / bilingual">Nativo o bilingüe</option>
+        </select></label>
+      <label>¿Cómo llegaste a Pitcheamos?
+        <select name="fuente" required>
+          <option value="">Elegí una opción</option>
+          <option value="Instagram">Instagram</option>
+          <option value="LinkedIn">LinkedIn</option>
+          <option value="Referral">Me lo recomendaron</option>
+          <option value="Google">Google</option>
+          <option value="Other">Otro</option>
+        </select></label>
+    </div>
   </fieldset>
 
-  <fieldset>
-    <legend>Tu búsqueda</legend>
+  <fieldset class="step" data-name="Tu búsqueda" hidden>
+    <legend>2 · Tu búsqueda</legend>
     <div class="row2">
       <label>¿En qué situación estás?
         <select name="situacion" required>
@@ -236,6 +270,7 @@ legend{font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:upperc
         </select></label>
     </div>
     <label><span>¿Qué puestos o industrias buscás? <span class="hint">Todos los que quieras, separados por coma</span></span><input type="text" name="objetivo" required placeholder="Ej. Operaciones, back office, aviación, hotelería"></label>
+    <label><span>3 empresas donde te encantaría trabajar <span class="hint">Separadas por coma</span></span><input type="text" name="empresas" required placeholder="Ej. Mercado Libre, Aeroméxico, Marriott"></label>
     <div class="row2">
       <label>Tu nivel
         <select name="nivel" required>
@@ -253,17 +288,64 @@ legend{font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:upperc
           <option value="Both">Las dos</option>
         </select></label>
     </div>
+    <div class="row2">
+      <label>Modalidad que buscás
+        <select name="modalidad" required>
+          <option value="">Elegí una opción</option>
+          <option value="Remote">Remoto</option>
+          <option value="Hybrid">Híbrido</option>
+          <option value="On-site">Presencial</option>
+          <option value="Any">Me da igual</option>
+        </select></label>
+      <label>¿Te mudarías por un trabajo?
+        <select name="mudanza" required>
+          <option value="">Elegí una opción</option>
+          <option value="Yes">Sí</option>
+          <option value="Depends on the offer">Depende de la oferta</option>
+          <option value="No">No</option>
+        </select></label>
+    </div>
     <div class="row3">
       <label><span>Postulaciones <span class="hint">último mes</span></span><input type="number" name="postulaciones" required min="0" inputmode="numeric" placeholder="0"></label>
       <label><span>Entrevistas <span class="hint">último mes</span></span><input type="number" name="entrevistas" required min="0" inputmode="numeric" placeholder="0"></label>
       <label><span>Ofertas <span class="hint">último mes</span></span><input type="number" name="ofertas" required min="0" inputmode="numeric" placeholder="0"></label>
     </div>
+    <label><span>Procesos abiertos hoy <span class="hint">Empresa y en qué etapa estás. Si no tenés, poné "ninguno"</span></span><textarea name="procesos" required placeholder="Ej. Volaris, segunda entrevista · Hilton, esperando respuesta"></textarea></label>
   </fieldset>
 
-  <fieldset>
-    <legend>Qué te está costando</legend>
+  <fieldset class="step" data-name="Remuneración" hidden>
+    <legend>3 · Remuneración</legend>
+    <p class="note">Todo en <b>mano por mes</b>: lo que te queda limpio en la cuenta cada mes, después de impuestos y descuentos.</p>
+    <label>Moneda
+      <select name="moneda" required>
+        <option value="">Elegí una opción</option>
+        <option value="MXN">Pesos mexicanos (MXN)</option>
+        <option value="USD">Dólares (USD)</option>
+        <option value="ARS">Pesos argentinos (ARS)</option>
+        <option value="COP">Pesos colombianos (COP)</option>
+        <option value="CLP">Pesos chilenos (CLP)</option>
+        <option value="PEN">Soles (PEN)</option>
+        <option value="EUR">Euros (EUR)</option>
+        <option value="Other">Otra</option>
+      </select></label>
+    <div class="row2">
+      <label><span>¿Cuánto querés cobrar por mes, en mano?</span><input type="number" name="pretension" required min="0" step="any" inputmode="numeric" placeholder="Ej. 45000"></label>
+      <label><span>¿Cuánto cobrás hoy por mes, en mano? <span class="hint">Si no estás trabajando, lo de tu último trabajo</span></span><input type="number" name="actual" required min="0" step="any" inputmode="numeric" placeholder="Ej. 35000"></label>
+    </div>
+    <label>¿Cuándo podrías empezar?
+      <select name="inicio" required>
+        <option value="">Elegí una opción</option>
+        <option value="Immediately">Ya mismo</option>
+        <option value="In 2 weeks">En 2 semanas</option>
+        <option value="In 1 month">En 1 mes</option>
+        <option value="More than 1 month">En más de 1 mes</option>
+      </select></label>
+  </fieldset>
+
+  <fieldset class="step" data-name="Compromiso" hidden>
+    <legend>4 · Qué te cuesta y tu compromiso</legend>
     <div style="font-weight:600;font-size:15px">¿Qué te cuesta más? <span class="hint">Elegí todas las que apliquen</span></div>
-    <div class="checks">
+    <div class="checks" data-req>
       <label><input type="checkbox" name="dificultad" value="Knowing what to aim for">Saber a qué apuntar</label>
       <label><input type="checkbox" name="dificultad" value="Getting interviews">Conseguir entrevistas</label>
       <label><input type="checkbox" name="dificultad" value="The interviews themselves">Las entrevistas en sí</label>
@@ -296,10 +378,30 @@ legend{font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:upperc
         </select></label>
       <label>¿Para cuándo querés estar trabajando?<input type="text" name="meta" required placeholder="Ej. Antes de marzo"></label>
     </div>
-    <label>Contame tu situación en pocas líneas<textarea name="mensaje" required placeholder="Procesos abiertos, entrevistas que no salieron bien, dudas…"></textarea></label>
+    <label>¿Por qué ahora? ¿Qué pasa si en 3 meses seguís igual?<textarea name="porque" required placeholder="Contame con tus palabras"></textarea></label>
+    <div style="font-weight:600;font-size:15px">¿Qué probaste hasta ahora? <span class="hint">Elegí todas las que apliquen</span></div>
+    <div class="checks" data-req>
+      <label><input type="checkbox" name="probaste" value="Courses">Cursos</label>
+      <label><input type="checkbox" name="probaste" value="Headhunters / recruiters">Headhunters o reclutadores</label>
+      <label><input type="checkbox" name="probaste" value="Another coach or mentor">Otro coach o mentor</label>
+      <label><input type="checkbox" name="probaste" value="Nothing yet">Nada todavía</label>
+    </div>
+    <label><span>Un logro laboral del que estés orgulloso <span class="hint">Algo concreto: qué hiciste y qué cambió</span></span><textarea name="logro" required placeholder="Ej. Reorganicé los turnos del equipo y bajamos las horas extra un 30%"></textarea></label>
+    <label>¿Estás dispuesto a invertir en un acompañamiento pago?
+      <select name="inversion" required>
+        <option value="">Elegí una opción</option>
+        <option value="Yes">Sí</option>
+        <option value="Depends on the price">Depende del precio</option>
+        <option value="Not right now">No por ahora</option>
+      </select></label>
+    <label class="commit"><input type="checkbox" name="compromiso" value="Yes" required>Me comprometo a hacer las tareas entre sesiones.</label>
   </fieldset>
 
-  <button class="btn" type="submit">Enviar y agendar mi diagnóstico</button>
+  <div class="stepnav">
+    <button type="button" class="back" id="backBtn" hidden>← Atrás</button>
+    <button type="button" class="btn" id="nextBtn">Siguiente →</button>
+    <button class="btn" type="submit" id="sendBtn" hidden>Enviar y agendar mi diagnóstico</button>
+  </div>
   <p class="small">Uso tus datos solo para preparar tu sesión. Ver <a href="/privacidad">aviso de privacidad</a>.</p>
 </form>
 </div>

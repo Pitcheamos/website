@@ -159,8 +159,8 @@ section[id]{scroll-margin-top:72px}
 
 <nav><div class="wrap">
   <a class="logo" href="/"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#mark"/></svg>PITCHEAMOS</a>
-  <div class="links"><a href="/#quien">Quién soy</a><a href="/#como">Método</a><a href="/simulador" class="on" aria-current="page">Simulador</a><a href="/#paquetes">Paquetes</a><a href="/#faq">Preguntas</a><a class="biz-m" href="https://business.pitcheamos.com">Soy empresa →</a><a class="btn btn-m" href="https://meetings.hubspot.com/matias-bossie" target="_blank" rel="noopener">Agendá tu diagnóstico</a></div>
-  <div class="navend"><a class="biz" href="https://business.pitcheamos.com">Soy empresa</a><a class="lang" href="/en/simulator" title="English">EN</a><a class="btn" href="https://meetings.hubspot.com/matias-bossie" target="_blank" rel="noopener">Agendá tu diagnóstico</a><button class="burger" aria-label="Abrir menú" aria-expanded="false" onclick="var n=this.closest('nav');n.classList.toggle('open');this.setAttribute('aria-expanded',n.classList.contains('open'))"><span></span><span></span><span></span></button></div>
+  <div class="links"><a href="/#quien">Quién soy</a><a href="/#como">Método</a><a href="/simulador" class="on" aria-current="page">Simulador</a><a href="/#paquetes">Paquetes</a><a href="/#faq">Preguntas</a><a class="biz-m" href="https://business.pitcheamos.com">Soy empresa →</a><a class="btn btn-m" href="/diagnostico">Agendá tu diagnóstico</a></div>
+  <div class="navend"><a class="biz" href="https://business.pitcheamos.com">Soy empresa</a><a class="lang" href="/en/simulator" title="English">EN</a><a class="btn" href="/diagnostico">Agendá tu diagnóstico</a><button class="burger" aria-label="Abrir menú" aria-expanded="false" onclick="var n=this.closest('nav');n.classList.toggle('open');this.setAttribute('aria-expanded',n.classList.contains('open'))"><span></span><span></span><span></span></button></div>
 </div></nav>
 
 <header><div class="wrap">
@@ -246,7 +246,7 @@ section[id]{scroll-margin-top:72px}
       <span class="eyebrow">Hablemos de tu caso</span>
       <h2>¿Querés que veamos <span class="hl">tus números reales?</span></h2>
       <p class="sub">Agendá una llamada de diagnóstico o dejanos tus datos y te escribimos. Ya vemos tu resultado del simulador, así arrancamos desde ahí.</p>
-      <a class="btn" id="bookBtn" href="https://meetings.hubspot.com/matias-bossie" target="_blank" rel="noopener">📅 Agendar mi diagnóstico</a>
+      <a class="btn" id="bookBtn" href="/diagnostico">📅 Agendar mi diagnóstico</a>
     </div>
     <form name="simulador-contacto" data-hs id="contactForm" method="POST" action="/gracias" class="cform">
       <input type="hidden" name="form-name" value="simulador-contacto">
@@ -425,9 +425,9 @@ document.getElementById('f').addEventListener('input', () => {
   }, 1500);
 });
 // Booking page (Google Calendar appointment schedule). Until it is set, the button goes to the form.
-const BOOKING_URL = 'https://meetings.hubspot.com/matias-bossie';
+const BOOKING_URL = '/diagnostico';
 const bookBtn = document.getElementById('bookBtn');
-if (BOOKING_URL) { bookBtn.href = BOOKING_URL; } else { bookBtn.removeAttribute('target'); }
+bookBtn.href = BOOKING_URL; bookBtn.removeAttribute('target');
 
 // Send the simulator answers along with the contact form.
 function labelOf(name){ const el = document.querySelector('input[name="' + name + '"]:checked'); return el ? el.nextElementSibling.textContent : ''; }

@@ -20,27 +20,85 @@
       otroBox.hidden = !otro.checked; otroInput.required = otro.checked;
       if (otro.checked) otroInput.focus();
     });
-    var checks = form.querySelectorAll('input[name=dificultad]');
-    checks.forEach(function (c) { c.addEventListener('change', function () { checks[0].setCustomValidity(''); }); });
+    // Currency list: every ISO currency from the browser (Intl), named in the page language,
+    // with the most common ones on top. If the browser can't, the static list in the HTML stays.
+    var cur = form.querySelector('select[name=moneda]');
+    try {
+      if (cur && Intl.supportedValuesOf && Intl.DisplayNames) {
+        var dn = new Intl.DisplayNames([en ? 'en' : 'es'], { type: 'currency' });
+        var label = function (c) { var n = dn.of(c); n = n.charAt(0).toUpperCase() + n.slice(1); return n + ' (' + c + ')'; };
+        var top = ['MXN', 'USD', 'ARS', 'COP', 'CLP', 'PEN', 'UYU', 'BRL', 'EUR', 'CAD', 'GBP'];
+        var all = Intl.supportedValuesOf('currency').filter(function (c) { return top.indexOf(c) < 0; })
+          .map(function (c) { return [c, label(c)]; })
+          .sort(function (a, b) { return a[1].localeCompare(b[1], en ? 'en' : 'es'); });
+        var html = '<option value="">' + (en ? 'Choose an option' : 'Elegí una opción') + '</option>';
+        html += '<optgroup label="' + (en ? 'Most used' : 'Más usadas') + '">' + top.map(function (c) { return '<option value="' + c + '">' + label(c) + '</option>'; }).join('') + '</optgroup>';
+        html += '<optgroup label="' + (en ? 'All currencies' : 'Todas las monedas') + '">' + all.map(function (x) { return '<option value="' + x[0] + '">' + x[1] + '</option>'; }).join('') + '</optgroup>';
+        cur.innerHTML = html;
+      }
+    } catch (err) {}
+
+    // CV size check when the file is picked (5 MB max).
+    var cvInput = form.querySelector('input[name=cvfile]');
+    if (cvInput) cvInput.addEventListener('change', function () {
+      var f = cvInput.files && cvInput.files[0];
+      cvInput.setCustomValidity(f && f.size > MAX_CV ? (en ? 'The file is larger than 5 MB. Try exporting it again as a PDF.' : 'El archivo pesa más de 5 MB. Probá exportarlo de nuevo en PDF.') : '');
+      if (f && f.size > MAX_CV) cvInput.reportValidity();
+    });
+
+    // Multi-step: validate each step before moving on (form has novalidate).
+    var steps = [].slice.call(form.querySelectorAll('.step'));
+    var cur = 0;
+    var next = form.querySelector('#nextBtn'), back = form.querySelector('#backBtn'), send = form.querySelector('#sendBtn');
+    function validStep(step) {
+      var els = step.querySelectorAll('input,select,textarea');
+      for (var i = 0; i < els.length; i++) {
+        var el = els[i];
+        if (el.closest('[hidden]') && el.closest('[hidden]') !== step) continue;
+        if (!el.checkValidity()) { el.reportValidity(); return false; }
+      }
+      var groups = step.querySelectorAll('.checks[data-req]');
+      for (var j = 0; j < groups.length; j++) {
+        var first = groups[j].querySelector('input');
+        if (!groups[j].querySelector('input:checked')) {
+          first.setCustomValidity(en ? 'Pick at least one option.' : 'Elegí al menos una opción.');
+          first.reportValidity();
+          groups[j].addEventListener('change', function (ev) { ev.currentTarget.querySelector('input').setCustomValidity(''); }, { once: true });
+          return false;
+        }
+      }
+      return true;
+    }
+    function show(i) {
+      steps.forEach(function (s, k) { s.hidden = k !== i; });
+      cur = i;
+      var n = form.querySelector('#stepNum'), nm = form.querySelector('#stepName'), bar = form.querySelector('#pbar');
+      if (n) n.textContent = (en ? 'Step ' : 'Paso ') + (i + 1) + (en ? ' of ' : ' de ') + steps.length;
+      if (nm) nm.textContent = steps[i].getAttribute('data-name') || '';
+      if (bar) bar.style.width = ((i + 1) / steps.length * 100) + '%';
+      if (back) back.hidden = i === 0;
+      if (next) next.hidden = i === steps.length - 1;
+      if (send) send.hidden = i !== steps.length - 1;
+      form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    if (steps.length > 1) {
+      if (next) next.addEventListener('click', function () {
+        if (!validStep(steps[cur])) return;
+        if (window.amplitude) { try { window.amplitude.track('Diagnostic Step Completed', { step: cur + 1, step_name: steps[cur].getAttribute('data-name') }); } catch (err) {} }
+        show(cur + 1);
+      });
+      if (back) back.addEventListener('click', function () { show(cur - 1); });
+    }
 
     form.addEventListener('submit', function (e) {
       e.preventDefault();
-      if (checks.length && !form.querySelector('input[name=dificultad]:checked')) {
-        checks[0].setCustomValidity('Elegí al menos una opción.');
-        checks[0].reportValidity();
-        return;
+      for (var k = 0; k < steps.length; k++) {
+        if (!validStep(steps[k])) { if (k !== cur) { show(k); validStep(steps[k]); } return; }
       }
       var data = new FormData(form);
       var thanks = form.getAttribute('action') || '/';
       if (data.get('bot-field')) { location.href = thanks; return; }
       var cv = data.get('cvfile');
-      var cvInput = form.querySelector('input[name=cvfile]');
-      if (cv && cv.size > MAX_CV) {
-        cvInput.setCustomValidity('El archivo pesa más de 5 MB. Probá exportarlo de nuevo en PDF.');
-        cvInput.reportValidity();
-        cvInput.addEventListener('change', function () { cvInput.setCustomValidity(''); }, { once: true });
-        return;
-      }
 
       // Everything that isn't name, email or phone goes into the Message field.
       var lines = ['Form: ' + (data.get('form-name') || form.getAttribute('name')), 'Page: ' + location.pathname];
