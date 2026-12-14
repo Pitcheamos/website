@@ -50,19 +50,49 @@
     var steps = [].slice.call(form.querySelectorAll('.step'));
     var cur = 0;
     var next = form.querySelector('#nextBtn'), back = form.querySelector('#backBtn'), send = form.querySelector('#sendBtn');
+    var li = form.querySelector('input[name=linkedin]');
+    // LinkedIn: the field only takes the username; if someone pastes the full URL, keep just the username.
+    function liUser(v) {
+      v = String(v || '').trim();
+      var m = v.match(/linkedin\.com\/(?:in|pub)\/([^\/?#\s]+)/i);
+      if (m) v = m[1];
+      return v.replace(/^@/, '').replace(/[\/?#].*$/, '');
+    }
+    if (li) {
+      li.addEventListener('input', function () { li.setCustomValidity(''); });
+      li.addEventListener('change', function () { li.value = liUser(li.value); });
+      li.addEventListener('paste', function () { setTimeout(function () { li.value = liUser(li.value); }, 0); });
+    }
+    function stepError(el, msg) {
+      var box = form.querySelector('.step-error');
+      if (!box) { box = document.createElement('p'); box.className = 'step-error'; form.querySelector('.stepnav').before(box); }
+      box.textContent = msg || '';
+      box.hidden = !msg;
+      if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(function () { try { el.focus({ preventScroll: true }); el.reportValidity(); } catch (e) {} }, 350); }
+    }
     function validStep(step) {
+      stepError(null, '');
+      if (li && step.contains(li) && li.value.trim()) {
+        li.value = liUser(li.value);
+        if (!/^[\w\-%À-ÿ.]{3,100}$/.test(li.value)) li.setCustomValidity(en ? 'Type only your LinkedIn username, e.g. jane-doe-123.' : 'Escribí solo tu usuario de LinkedIn, por ejemplo juan-perez-123.');
+      }
       var els = step.querySelectorAll('input,select,textarea');
       for (var i = 0; i < els.length; i++) {
         var el = els[i];
         if (el.closest('[hidden]') && el.closest('[hidden]') !== step) continue;
-        if (!el.checkValidity()) { el.reportValidity(); return false; }
+        if (!el.checkValidity()) {
+          var lab = el.closest('label');
+          var name = lab ? (lab.querySelector('span') || lab).textContent.trim().split('\n')[0].replace(/\s+/g, ' ').slice(0, 80) : '';
+          stepError(el, (en ? 'Check this field: ' : 'Revisá este campo: ') + name + (el.validationMessage ? ' — ' + el.validationMessage : ''));
+          return false;
+        }
       }
       var groups = step.querySelectorAll('.checks[data-req]');
       for (var j = 0; j < groups.length; j++) {
         var first = groups[j].querySelector('input');
         if (!groups[j].querySelector('input:checked')) {
           first.setCustomValidity(en ? 'Pick at least one option.' : 'Elegí al menos una opción.');
-          first.reportValidity();
+          stepError(first, en ? 'Pick at least one option in each multiple-choice question.' : 'Elegí al menos una opción en cada pregunta de opción múltiple.');
           groups[j].addEventListener('change', function (ev) { ev.currentTarget.querySelector('input').setCustomValidity(''); }, { once: true });
           return false;
         }
@@ -134,6 +164,7 @@
       if (btn) { btn.disabled = true; btn.textContent = en ? 'Sending…' : 'Enviando…'; }
 
       var payload = {};
+      if (li && li.value.trim()) data.set('linkedin', 'https://www.linkedin.com/in/' + liUser(li.value) + '/');
       data.forEach(function (v, k) { if (k !== 'cvfile') payload[k] = payload[k] ? payload[k] + ', ' + v : v; });
       try { sessionStorage.setItem('pitch_lead', JSON.stringify({ name: payload.nombre || '', email: payload.email || '' })); } catch (err) {}
       var readCv = (cv && cv.size) ? new Promise(function (res) {
